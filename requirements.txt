@@ -1,0 +1,6 @@
+pandas
+requests
+google-cloud-bigquery
+pyarrow
+db-dtypes
+python-dotenv
