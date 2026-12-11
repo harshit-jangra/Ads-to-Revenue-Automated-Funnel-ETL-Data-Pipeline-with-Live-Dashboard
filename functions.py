@@ -361,8 +361,6 @@ def upload_to_bigquery(funnel):
         credentials = service_account.Credentials.from_service_account_file(key_path)
     PROJECT_ID = "live-campaign-analysis"
     table_id = "live-campaign-analysis.complete_ads_to_orders_funnel.funnel"
-
-    credentials = service_account.Credentials.from_service_account_file(key_path)
     client = bigquery.Client(credentials=credentials, project=PROJECT_ID)
 
     job_config = bigquery.LoadJobConfig(write_disposition="WRITE_TRUNCATE")
