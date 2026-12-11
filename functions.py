@@ -353,7 +353,12 @@ def build_funnel(meta_df, crm_df):
 
 def upload_to_bigquery(funnel):
     """Replace the BigQuery funnel table with the funnel DataFrame. Returns the number of rows sent."""
-    key_path = os.environ["BQ_KEY_PATH"]
+    if "BQ_KEY_JSON" in os.environ:
+        key_info = json.loads(os.environ["BQ_KEY_JSON"])
+        credentials = service_account.Credentials.from_service_account_info(key_info)
+    else:
+        key_path = os.environ["BQ_KEY_PATH"]
+        credentials = service_account.Credentials.from_service_account_file(key_path)
     PROJECT_ID = "live-campaign-analysis"
     table_id = "live-campaign-analysis.complete_ads_to_orders_funnel.funnel"
 
