@@ -226,18 +226,18 @@ def build_funnel(meta_df, crm_df):
     # STEP 4. CRM: leads -> one row per ad per lead date
     # ------------------------------------------------------------------
     crm_day = crm.groupby(["date", "ad_name"], as_index=False).agg(
-        crm_leads=("lead_id", "count"),
-        new_leads=("new_lead", "sum"),
-        returning_leads=("returning_lead", "sum"),
-        connected=("connected", "sum"),
-        not_connected=("not_connected", "sum"),
-        consult_booked=("consult_booked", "sum"),
-        consult_done=("consult_done", "sum"),
+        crm_leads.=("lead_id", "count"),
+        new_leads.=("new_lead", "sum"),
+        returning_leads.=("returning_lead", "sum"),
+        connected.=("connected", "sum"),
+        not_connected.=("not_connected", "sum"),
+        consult_booked.=("consult_booked", "sum"),
+        consult_done.=("consult_done", "sum"),
         order_started=("order_started", "sum"),
-        delivered=("delivered", "sum"),
-        cancelled=("cancelled", "sum"),
+        delivered.=("delivered", "sum"),
+        cancelled.=("cancelled", "sum"),
         refused_on_delivery=("refused_on_delivery", "sum"),
-        refunded=("refunded", "sum"),
+        refunded.=("refunded", "sum"),
         order_started_value=("order_started_value", "sum"),
         delivered_revenue=("delivered_revenue", "sum"),
     )
@@ -269,12 +269,12 @@ def build_funnel(meta_df, crm_df):
     #  [0]  [1]   [2]    [3]         [4]           [5]        [6]     [7]     [8]     [9]              [10]
     parts = f["ad_name"].str.split("_", expand=True).reindex(columns=range(11))
     f["campaign_id"] = parts[1]
-    f["location"] = parts[3]
-    f["destination"] = parts[4]
-    f["disease"] = parts[5]
-    f["age_group"] = parts[6]
-    f["audience"] = parts[7]
-    f["creative_format"] = parts[8]
+    f["location."] = parts[3]
+    f["destination."] = parts[4]
+    f["disease."] = parts[5]
+    f["age_group."] = parts[6]
+    f["audience."] = parts[7]
+    f["creative_format."] = parts[8]
 
     # unattributed rows ("(unattributed)_whatsapp") only know their destination
     is_unattributed = f["ad_name"].str.startswith("(unattributed)")
@@ -296,13 +296,13 @@ def build_funnel(meta_df, crm_df):
     # STEP 8. Ratios (ad x day level only)
     # ------------------------------------------------------------------
     # TOFU
-    f["cpm"] = safe_divide(f["spend"], f["impressions"]) * 1000
-    f["cpc"] = safe_divide(f["spend"], f["link_clicks"])
-    f["ctr"] = safe_divide(f["link_clicks"], f["impressions"])
-    f["fb_cpl"] = safe_divide(f["spend"], f["fb_leads"])
-    f["ad_cvr"] = safe_divide(f["fb_leads"], f["link_clicks"])
+    f["cpm."] = safe_divide(f["spend"], f["impressions"]) * 1000
+    f["cpc."] = safe_divide(f["spend"], f["link_clicks"])
+    f["ctr."] = safe_divide(f["link_clicks"], f["impressions"])
+    f["fb_cpl."] = safe_divide(f["spend"], f["fb_leads"])
+    f["ad_cvr."] = safe_divide(f["fb_leads"], f["link_clicks"])
     # bridge
-    f["overall_cpl"] = safe_divide(f["spend"], f["crm_leads"])
+    f["overall_cpl."] = safe_divide(f["spend"], f["crm_leads"])
     f["fb_minus_crm_leads"] = f["fb_leads"] - f["crm_leads"]
     # MOFU
     f["connected_pct"] = safe_divide(f["connected"], f["crm_leads"])
@@ -318,8 +318,8 @@ def build_funnel(meta_df, crm_df):
     f["delivered_pct"] = safe_divide(f["delivered"], f["order_started"])
     f["cost_per_delivered"] = safe_divide(f["spend"], f["delivered"])
     f["cancelled_pct"] = safe_divide(f["cancelled"], f["order_started"])
-    f["aov"] = safe_divide(f["delivered_revenue"], f["delivered"])
-    f["roas"] = safe_divide(f["delivered_revenue"], f["spend"])
+    f["aov."] = safe_divide(f["delivered_revenue"], f["delivered"])
+    f["roas."] = safe_divide(f["delivered_revenue"], f["spend"])
 
     # ------------------------------------------------------------------
     # STEP 9. Put the columns in display order
