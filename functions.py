@@ -360,7 +360,7 @@ def upload_to_bigquery(funnel, table_name):
         key_path = os.environ["BQ_KEY_PATH"]
         credentials = service_account.Credentials.from_service_account_file(key_path)
     PROJECT_ID = "live-campaign-analysis"
-    table_id = "live-campaign-analysis.complete_ads_to_orders_funnel.{table_name}"
+    table_id = f"live-campaign-analysis.complete_ads_to_orders_funnel.{table_name}"
     client = bigquery.Client(credentials=credentials, project=PROJECT_ID)
 
     job_config = bigquery.LoadJobConfig(write_disposition="WRITE_TRUNCATE")
