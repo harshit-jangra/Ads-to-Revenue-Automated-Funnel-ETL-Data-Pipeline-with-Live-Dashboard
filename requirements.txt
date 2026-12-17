@@ -1,6 +1,6 @@
-pandas
+pandas==3.0.3
 requests
-google-cloud-bigquery
-pyarrow
+google-cloud-bigquery==3.47.1
+pyarrow==23.0.1
 db-dtypes
 python-dotenv
