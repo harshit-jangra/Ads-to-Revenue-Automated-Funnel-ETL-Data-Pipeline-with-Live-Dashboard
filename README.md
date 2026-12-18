@@ -1,85 +1,115 @@
-# Live Healthcare Lead-Gen Dashboard | From Meta Ad to Delivered Order
+# 📊 Live Healthcare Lead-Gen Dashboard | From Meta Ad to Delivered Order
 
-**Brief:** We spend money on Meta ads to get patient leads. Those leads get a call, then a doctor consult, then an order, then a delivery. Can we see the whole journey, from ad spend to delivered revenue, in one live dashboard that updates by itself, and get a message when something breaks?
+**Manager:** PPC team spends too much time on updating reports in Google Sheets, building client-requested custom reports and regularly checking performance of ads. Can you automate this workflow to reduce time spent on these activities?
 
-**Tools:** Python (pandas, requests) · Google BigQuery · GitHub Actions · Looker Studio · Slack
+|  |  |
+|---|---|
+| 🏷️ **Project type** | Workflow automation (operational efficiency) |
+| 🛠️ **Tools** | Python (pandas, requests) · Google BigQuery · GitHub Actions · Looker Studio · Slack |
+| 🗂️ **Data** | Made-up (synthetic) data that works like the real thing, 1 Nov 2026 – 31 Jan 2027 |
+| 🔌 **How data comes in** | Two small mock APIs I built (Meta Ads + CRM). They only return what has already happened up to the current time in India |
+| 📏 **Size** | ~486K hourly ad rows · ~82K leads · 26 campaigns · 14 doctors · 22 problems planted on purpose |
 
-**Data:** Made-up (synthetic) data that works like the real thing, 1 Nov 2026 – 31 Jan 2027. The Meta Ads and CRM data come from two small APIs I built that run on my laptop and on GitHub. They only give out what has already happened up to the current time in India.
+> ⚠️ None of this is real company data. The numbers show how the system works, not real business results.
 
-**Size:** about 486K hourly ad rows · about 82K leads · 26 campaigns · 14 doctors · 22 problems planted in the data on purpose so there is something to find
+---
 
-> **Please note:** none of this is real company data. The numbers show how the system works, not real business results.
-
-## Index
+## 📑 Index
 
 | # | Section | What's inside |
-|---|---------|---------------|
-| 1 | [Business Problem](#1-business-problem) | What the problem is and what was asked |
-| 2 | [Dashboard](#2-dashboard) | The 3 dashboard pages |
-| 3 | [Approach](#3-approach) | How it works, every function, alerts, problems I hit |
-| 4 | [Key Definitions](#4-key-definitions) | Every term the way I used it |
-| 5 | [Repository Structure](#5-repository-structure) | Which file is where |
-| 6 | [About me](#6-about-me) | Who I am and what I do |
+|---|---|---|
+| 1 | [🎯 Business Problem](#-1-business-problem) | The manual work and what was asked |
+| 2 | [🏢 Company Workflow](#-2-company-workflow) | How a lead goes from ad to delivered order in the business |
+| 3 | [📈 Dashboard](#-3-dashboard) | The 3 dashboard pages |
+| 4 | [🔧 Approach](#-4-approach) | How the automation works, functions, alerts |
+| 5 | [📖 Key Definitions](#-5-key-definitions) | Every metric: what it means and where it comes from |
+| 6 | [📁 Repository Structure](#-6-repository-structure) | Which file is where |
+| 7 | [👤 About me](#-7-about-me) | Who I am |
 
 ---
 
-## 1. Business Problem
+## 🎯 1. Business Problem
 
-### Problem statement
+### 😩 Problem
 
-When you run ads for a healthcare business, the story of one patient lives in two places.
+The PPC team loses time on 3 manual jobs:
 
-- **Meta Ads** knows how much you spent and how many people clicked.
-- **The CRM** knows who the lead is, whether an agent reached them, whether they met a doctor, and whether they ordered.
+| Manual job | What I automated |
+|---|---|
+| 📝 Updating reports in Google Sheets | A script pulls Meta and CRM data, joins them, loads BigQuery on a schedule. Looker Studio reads it |
+| 🧾 Building client-requested custom reports | One dashboard with filters and dropdowns (what each row is, day / week / month). Any cut is a click |
+| 👀 Regularly checking ad performance | Slack send performance alerts if certain pre defined conditions are met |
 
-Nobody connects the two. Someone has to download both, paste them into Excel, and build a report by hand. By the time it is ready, it is already old. And if something goes wrong, like cost per lead suddenly doubling or a form silently stopping to send leads, you find out days later, after the money is gone.
+### ❓ What was asked
 
-### What was asked
-
-- Show the full journey in one place: ad spend, clicks, leads, calls, consults, orders, delivered revenue
-- Show how the call agents and the doctors are doing
-- Update by itself, so nobody builds the report by hand
-- Send a message on Slack when something breaks
-
----
-
-## 2. Dashboard
-
-**Open the live dashboard:** [Looker Studio link](YOUR-LOOKER-STUDIO-LINK)
-
-It refreshes by itself. Every page has filters on top, and the big table on each page can be changed with dropdowns (what each row is, and whether to split by day, week or month).
-
-**Page 1: Performance Dashboard** (ads to revenue)
-
-[Screenshot of Page 1](Images/Page%201%20-%20Performance%20Dashboard.png)
-
-- Filters: campaign, ad set, ad, destination, disease, audience, creative type, age group, date range
-- 18 cards in three blocks: top of the funnel (spend, CTR, CPC, CPL, leads), middle (calls, consults) and bottom (orders, revenue, ROAS, cancels, returns)
-- One big table with every funnel number, colour-coded, that you can slice by campaign, ad set, ad, audience, disease, creative type or age group
-
-**Page 2: Call Agents Performance** (how well agents work the leads)
-
-[Screenshot of Page 2](Images/Page%202%20-%20Call%20Agents%20Performance.png)
-
-- 6 cards: total leads, average minutes to first call, average attempts to connect, no-shows, follow-ups, % called within 30 minutes
-- A line chart with one line per agent. You pick the metric and whether to see it by day, week or month
-- One big table you can group by agent, lead source, disease, state or customer type
-
-**Page 3: Doctor Performance** (how well doctors turn consults into orders)
-
-[Screenshot of Page 3](Images/Page%203%20-%20Doctor%20Performance.png)
-
-- 6 cards: consults completed, orders started, consult-to-order %, value of orders started, average order value, revenue per consult
-- A line chart with one line per doctor, same day/week/month and metric pickers
-- One big table by doctor
+- Automate the PPC team's reporting workflow
+- Cut the time spent on: Sheets updates, custom client reports, manual ad checks
+- Not an analysis project. The goal is **saving team hours**, not finding insights
 
 ---
 
-## 3. Approach
+## 🏢 2. Company Workflow
 
-### 3.1 How it works
+How a patient moves through the business, from ad to delivered order. This is the process the automation tracks.
 
-One Python script does all the work. GitHub starts it on a schedule.
+```
+Ad runs on Meta
+      |
+      v
+Person clicks --> Instant Form / WhatsApp / Landing Page
+      |
+      v
+Lead enters CRM --> assigned to a call agent
+      |
+      v
+Agent calls (up to 6 attempts) --> Doctor consult booked
+      |
+      v
+Consult done --> Order started (COD / Prepaid)
+      |
+      v
+Delivered  (or Cancelled / Refused on delivery / Refunded)
+```
+
+1. 📢 PPC team runs Meta ads
+2. 🖱️ Ads take people to an Instant Form, WhatsApp or a Landing Page
+3. 📥 Leads come into the CRM
+4. 🎧 Leads are assigned to call agents
+5. 📞 Call agents call them (up to 6 attempts)
+6. 🩺 Interested patients book a doctor consultation
+7. 📦 After the consultation, the patient starts medicine orders recommended by doctor (COD or prepaid)
+8. 🚚 Order is delivered (or cancelled, refused on delivery, refunded)
+9. 💰 Delivered orders = revenue
+
+The pipeline joins the Meta data (step 1) with the CRM data (steps 3 to 8) into one table.
+
+---
+
+## 📈 3. Dashboard
+
+🔗 **Live dashboard:** [Looker Studio link](YOUR-LOOKER-STUDIO-LINK)
+
+It refreshes by itself. Every page has filters on top.
+
+### 📄 Page 1: Performance Dashboard (ads to revenue)
+
+![Page 1](Images/Page%201%20-%20Performance%20Dashboard.png)
+
+### 📞 Page 2: Call Agents Performance
+
+![Page 2](Images/Page%202%20-%20Call%20Agents%20Performance.png)
+
+### 🩺 Page 3: Doctor Performance
+
+![Page 3](Images/Page%203%20-%20Doctor%20Performance.png)
+
+---
+
+## 🔧 4. Approach
+
+### 🔄 4.1 How it works
+
+One Python script does everything. GitHub starts it on a schedule.
 
 ```
 GitHub Actions (schedule, or I press run)
@@ -97,126 +127,192 @@ GitHub Actions (schedule, or I press run)
         +--> Slack (alerts)
 ```
 
-### 3.2 Workflow
+### 🪜 4.2 Workflow
 
 | Step | Tool | What I did | File |
-|------|------|------------|------|
-| 1 | Python | Built two mock APIs that copy how the Meta Ads API and a HubSpot-style CRM API work: they need a token, they send data in pages, and they only return what has happened up to now | [api.py](api.py) · [server.py](server.py) |
-| 2 | Python (requests) | Pulled every page of Meta data and CRM data | [pipeline.py](pipeline.py) |
-| 3 | Python (pandas) | Cleaned both: fixed text and numbers, removed repeats, marked bad phone numbers, tagged each lead's funnel steps | [functions.py](functions.py) (`clean_meta`, `clean_crm`) |
-| 4 | Python (pandas) | Joined ad data and lead data into one table with one row per ad per day, 54 columns | [functions.py](functions.py) (`build_funnel`) |
-| 5 | Python (pandas) | Built a small hour-by-hour table and used it to check for problems | [functions.py](functions.py) (`build_hourly`, `hourly_alerts`) |
-| 6 | Slack | Sent a message to a Slack channel when a check fails | [functions.py](functions.py) (`send_slack`) |
-| 7 | BigQuery | Replaced the funnel table and the lead table on every run | [functions.py](functions.py) (`upload_to_bigquery`) |
-| 8 | GitHub Actions | Set the script to run on a schedule, with passwords kept in GitHub Secrets | [hourly.yml](.github/workflows/hourly.yml) |
-| 9 | Looker Studio | Built 3 pages with filters, dropdowns, colour-coded tables and line charts | [Dashboard link](YOUR-LOOKER-STUDIO-LINK) |
+|---|---|---|---|
+| 1 | Python | Built 2 mock APIs (Meta Ads + HubSpot-style CRM): token needed, data in pages, only returns data up to now | [api.py](api.py) · [server.py](server.py) |
+| 2 | Python (requests) | Pulled every page of Meta and CRM data | [pipeline.py](pipeline.py) |
+| 3 | Python (pandas) | Cleaned both: fixed text/numbers, removed repeats, marked bad phone numbers, tagged each lead's funnel steps | [functions.py](functions.py) |
+| 4 | Python (pandas) | Joined ads + leads into one table: one row per ad per day, 54 columns | [functions.py](functions.py) |
+| 5 | Python (pandas) | Built an hour-by-hour table for alert checks | [functions.py](functions.py) |
+| 6 | Slack | Sent a message when a check fails | [functions.py](functions.py) |
+| 7 | BigQuery | Replaced the funnel and leads tables on every run | [functions.py](functions.py) |
+| 8 | GitHub Actions | Scheduled the script, passwords in GitHub Secrets | [hourly.yml](.github/workflows/hourly.yml) |
+| 9 | Looker Studio | Built 3 pages with filters, dropdowns, colour-coded tables, line charts | [Dashboard](YOUR-LOOKER-STUDIO-LINK) |
 
-### 3.3 What each function does
+### 🧩 4.3 What each function does
 
-All of these are in [functions.py](functions.py).
+All in [functions.py](functions.py).
 
-| Function | What it does, in plain words |
-|----------|------------------------------|
-| `clean_meta` | Takes the raw Meta data (one row per ad per hour). Fixes column names, turns text into numbers, makes blanks into 0, removes repeated rows |
-| `clean_crm` | Takes the raw lead data (one row per lead). If a lead was pulled twice, keeps the latest copy. Cleans the tracking tags (UTMs). Marks bad phone numbers. Removes a lead if the same valid phone number came again within 30 minutes. Adds yes/no columns for each step: called, connected, booked, consult done, ordered, delivered |
-| `build_funnel` | The main one. Adds up Meta data to one row per ad per day, matches every lead to the ad it came from, adds up the lead steps per ad per day, joins the two, cuts the ad name into columns (campaign, destination, disease, age group, audience, creative type), and adds all the cost and rate columns |
-| `build_hourly` | Same idea, but one row per ad per **hour**, with only spend, clicks and lead counts. Used only for alerts |
-| `hourly_alerts` | Reads the hourly table and sends a Slack message for each problem it finds (see 3.4) |
+| Function | What it does |
+|---|---|
+| `clean_meta` | Fixes column names, text → numbers, blanks → 0, removes repeated rows |
+| `clean_crm` | Keeps the latest copy of a repeated lead, cleans UTM tags, marks bad phone numbers, removes same-phone repeats within 30 min, adds yes/no columns (called, connected, booked, consult done, ordered, delivered) |
+| `build_funnel` | **Main one.** Sums Meta to one row per ad per day → matches each lead to its ad → sums lead steps → joins both → splits ad name into columns (campaign, destination, disease, age group, audience, creative type) → adds cost and rate columns |
+| `build_hourly` | Same idea, but per ad per hour. Only spend, clicks, lead counts. Used for alerts |
+| `hourly_alerts` | Reads the hourly table, sends a Slack message per problem |
 | `send_slack` | Posts a message to Slack |
-| `upload_to_bigquery` | Sends a table to BigQuery and replaces the old one. Reads the Google key from a secret, never from the code |
+| `upload_to_bigquery` | Replaces the table in BigQuery. Google key comes from a secret, never the code |
 
-**How a lead is matched to an ad:** every lead carries a tracking tag with the ad name. If the tag matches an ad, done. If the tag is cut short, I match it only when it fits exactly one ad. If it still doesn't match (about 14.5% of leads), the lead goes to a row called `(unattributed)_` plus where it came from, like `(unattributed)_whatsapp`. Those rows have no spend.
+**How a lead is matched to an ad:**
 
-### 3.4 Slack alerts
+- Every lead has a tracking tag with the ad name
+- Tag matches an ad → done
+- Tag is cut short → matched only if it fits exactly **one** ad
+- Still no match (~14.5% of leads) → goes to `(unattributed)_<source>`, like `(unattributed)_whatsapp`. These rows have no spend
 
-The script checks the hourly table every time it runs.
+### 🚨 4.4 Slack alerts
 
-| Alert | It fires when | Why it matters |
-|-------|---------------|----------------|
-| No spend | No ad spent anything in the last 3 hours | Ads may be paused, payment may have failed, or the data pull broke |
-| Channel gone dark | A destination (Instant Form, WhatsApp or Landing Page) spent ₹2,000 or more in the last 3 hours but not a single lead reached the CRM | A form or tracking is broken, and money is going to waste |
-| CPL spike | A campaign's cost per lead today is more than 2.5 times its cost over the last 3 days (needs at least ₹3,000 spent and 10 leads today) | A campaign suddenly stopped working |
+Checked on every run, using the hourly table.
 
-**Testing the alerts:** the data has 22 problems planted on different dates, but only a few of them fall on today's date. So for 18 and 19 Dec 2026 I changed the data on purpose: one campaign spends 4 times as much for the same leads each day, and Instant Form leads stop reaching the CRM for several hours. I ran the alert code on that data and the right alerts fired.
+| Alert | Fires when |
+|---|---|
+| 🔴 No spend | No ad spent anything in the last 3 hours |
+| 🌑 Channel gone dark | A destination (Instant Form / WhatsApp / Landing Page) spent ₹2,000+ in 3 hours but **0 leads** reached the CRM |
+| 📈 CPL spike | A campaign's CPL today is **2.5×** its last-3-day CPL (needs ₹3,000+ spent and 10+ leads today) |
 
-### 3.5 How often it runs
+**🧪 How I tested it**
 
-I set it to run every hour. GitHub, though, treats scheduled jobs as "best effort", so on a busy day it skips some runs and it was running only about 2 to 4 times a day. To fix that, I set ten start times in every hour so GitHub gets ten chances to run it. It can still skip, so it is not a hard promise of every hour. I can also press run by hand any time. Every run rebuilds the whole table from scratch, so a skipped or repeated run never breaks anything. The data is just a bit older.
+- The data has 22 planted problems, but few fall on today's date
+- For 18–19 Dec 2026 I edited the data on purpose:
+  - One campaign spends 4× for the same leads
+  - Instant Form leads stop reaching the CRM for several hours
+- Ran the alert code → the right alerts fired
 
-### 3.6 Keeping passwords safe
+### ⏱️ 4.5 How often it runs
 
-- The Google key and the Slack link are never in the code and never on GitHub
-- On my laptop they sit in a `.env` file, which is listed in `.gitignore` so Git ignores it
-- On GitHub they sit in **GitHub Secrets**
-- Patient name and mobile number are removed before the lead table goes to BigQuery
+| Point | Detail |
+|---|---|
+| Goal | Run every hour |
+| Problem | GitHub treats scheduled jobs as "best effort" and skipped runs, so it ran only 2–4 times a day |
+| Fix | Set **10 start times per hour**, so GitHub gets 10 chances |
+| Still not a promise | It can still skip. I can also press run by hand |
+| Why it's safe | Every run rebuilds the whole table from scratch, so a skipped or repeated run breaks nothing. Data is just a bit older |
 
-### 3.7 Main data tables
+### 🔐 4.6 Keeping passwords safe
 
-**Funnel table** (BigQuery table `funnel`): one row per ad per day, **54 columns**.
-
-| Column group | Columns |
-|--------------|---------|
-| Date and labels (5) | date, day_label, week_start, week_label, month_label |
-| What the ad is (10) | campaign_id, campaign_name, adset_name, ad_name, destination, location, disease, age_group, audience, creative_format |
-| Ads, top of the funnel (9) | spend, impressions, link_clicks, cpm, cpc, ctr, fb_leads, fb_cpl, ad_cvr |
-| Bridge from ads to CRM (5) | crm_leads, overall_cpl, fb_minus_crm_leads, new_leads, returning_leads |
-| Calls and consults, middle (11) | connected, connected_pct, cost_per_connected, not_connected, not_connected_pct, consult_booked, consult_booked_pct, cost_per_consult_booked, consult_done, consult_done_pct, cost_per_consult_done |
-| Orders and money, bottom (14) | order_started, order_started_pct, cost_per_order_started, delivered, delivered_pct, cost_per_delivered, cancelled, cancelled_pct, refused_on_delivery, refunded, order_started_value, delivered_revenue, aov, roas |
-
-**Lead table** (BigQuery table `leads`): one row per lead. It has the agent, doctor, city, state, source, call attempts and the funnel steps. Pages 2 and 3 use it, because agent and doctor can't sit in the funnel table without repeating the ad spend.
-
-**A rule I follow in Looker:** the ratio columns in the funnel table are right only for one ad on one day. Whenever I group by anything else (campaign, week, total), I recalculate the ratio from the added-up columns, for example `SUM(spend) / SUM(link_clicks)` for cost per click. Never add up or average the ratio columns. When I did that by mistake, Connected % showed 23,398%.
-
-### 3.8 Problems I hit and how I fixed them
-
-| Problem | Why it happened | Fix |
-|---------|-----------------|-----|
-| Connected % showed 23,398% | Looker was adding up ready-made ratio columns | Built every ratio again in Looker from added-up columns |
-| Cost per click on the dashboard was wrong (₹742) | The formula was upside down and not summed | `SUM(spend) / SUM(link_clicks)` |
-| Disease, destination and other columns were blank in BigQuery when GitHub ran it, but fine on my laptop | The GitHub copy of the code had typos in the column names | Pushed the right file. Now I compare the GitHub file with my local one when results differ |
-| New leads + returning leads didn't match total leads | There is a third type of customer, "Repeat enquiry", that I hadn't counted | Counted it together with returning leads |
-| Connected + not connected was more than total leads | "Not interested" leads were counted as not connected, but they did pick up the call | Not connected = total leads minus connected |
-| Function crashed with a `KeyError` | I passed the two tables in the wrong order | Meta table first, CRM table second |
-| It ran only 2 to 4 times a day | GitHub skips scheduled runs when it is busy | Ten start times every hour |
-| My Slack link showed up in a screenshot | I shared an image of my `.env` file | Made a new Slack link and never share secrets again |
+- Google key and Slack link are **never in the code or on GitHub**
+- Laptop: stored in a `.env` file, listed in `.gitignore`
+- GitHub: stored in GitHub Secrets
+- Patient name and mobile number are **removed** before the leads table goes to BigQuery
 
 ---
 
-## 4. Key Definitions
+## 📖 5. Key Definitions
 
-Some of these are simple, but I have written down exactly how I used them so there is no confusion.
+Every metric used in the Looker dashboard.
 
-| Term | How it is defined here | Watch out |
-|------|------------------------|-----------|
-| Lead (CRM lead) | One enquiry that reached the CRM, after removing repeats (same valid phone number again within 30 minutes) | A phone number that is not 10 digits starting with 6 to 9, or is 9999999999, is marked as bad but the lead is kept |
-| Fb lead | What Meta says the ad got (its "results") | Different from CRM leads. The gap is normal and comes from tracking and unattributed leads |
-| Unattributed lead | A lead whose tracking tag doesn't match any ad. About 14.5% of leads | They have no ad details and no spend, so cost numbers by campaign or disease leave them out |
-| Customer type | New, Returning buyer or Repeat enquiry | Returning leads include repeat enquiries, so new + returning = all leads |
-| Destination | Where the ad sends the person: Instant Form, WhatsApp or Landing Page | |
-| Connected | At least one of up to 6 call attempts was picked up | A patient who picked up and said "not interested" still counts as connected |
-| Called within 30 min | First call happened within 30 minutes of the lead coming in | Leads that come at night wait much longer, so I use this instead of the average minutes |
-| Consult booked | The call ended with the patient booking a doctor consult | Includes consults that later happened or were missed |
-| Consult done | The consult was completed | |
-| No-show | A booked consult where the patient didn't turn up | Shown as a share of consults booked |
-| Order started | After the consult, the patient started an order | An order starts only after a consult |
-| Delivered | The order reached the patient | Orders still on the way are not counted yet |
-| Cancelled | Cancelled before or after delivery | |
-| RTO (refused on delivery) | The patient refused the parcel at the door (mostly cash on delivery) | Shown as a share of orders started |
-| Cost per lead (CPL) | **Fb CPL** = spend ÷ Fb leads. **Overall CPL** = spend ÷ CRM leads | Use Overall CPL when you want the CPL that matches your real leads |
-| Cost per consult done | Total ad spend ÷ consults done | Spend is for all leads, including those that never reached a consult |
-| Delivered revenue | Order amount of delivered orders only | Does not include cancelled, refused or refunded orders |
-| Value of orders started | Order amount of every order started | Always more than or equal to delivered revenue |
-| ROAS | Delivered revenue ÷ ad spend | ROAS of 3.14 means every ₹1 spent brought ₹3.14 of delivered revenue |
-| Average order value | On Page 3: value of orders started ÷ orders started. In the funnel table: delivered revenue ÷ delivered orders | The two use different bases, so they can differ |
-| Consult → order % | Orders started ÷ consults completed | The doctor's conversion, because an order only starts after the consult |
-| Revenue per consult | Value of orders started ÷ consults completed | How much order value one consult brings |
-| Step rates | Booked % = booked ÷ connected. Done % = done ÷ booked. Order % = started ÷ done. Delivered % = delivered ÷ started | Each step divides by the step before it, not by all leads |
-| Date used | Ad numbers use the ad's date. Lead numbers use the date the lead came in | An order for a lead from 5 days ago is shown on that lead's date |
-| Recent days look low | Revenue and orders are counted on the lead's date, so leads from the last ~10 days have not finished their journey | Don't judge the last 10 days on revenue |
+> 📌 **Data source key**
+> - **Meta data** = Meta Ads API rows (`meta_hourly`, one row per ad per hour)
+> - **CRM data** = CRM API rows (`crm_leads`, one row per lead)
+> - **Direct** = taken straight from a column
+> - **Formula** = calculated from other columns (the columns used are named)
+
+### 🏷️ Funnel table: labels (used as filters and table rows)
+
+| Term | Definition | Data source |
+|---|---|---|
+| `date` | Day of the row. Ad numbers use the ad's date, lead numbers use the date the lead came in | Direct: `date` (Meta data) and `lead_datetime` (CRM data) |
+| `day_label` | Date as text, YYYY-MM-DD | Formula: from `date` |
+| `week_label` | Week as text: Monday to Sunday range | Formula: from `date` |
+| `month_label` | Month as text, YYYY-MM | Formula: from `date` |
+| `campaign_name` | Meta campaign the ad belongs to | Direct: `campaign_name` (Meta data) |
+| `adset_name` | Meta ad set the ad belongs to | Direct: `adset_name` (Meta data) |
+| `ad_name` | The individual ad. Leads with no matching ad sit under `(unattributed)_<destination>` | Direct: `ad_name` (Meta data). Leads matched to it using `utm_content` (CRM data) |
+| `destination` | Where the ad sends people: Instant Form, WhatsApp or Landing Page | Formula: split `ad_name` on `_`, part 4. Unattributed rows use `source_type` (CRM data) |
+| `disease` | Disease the ad targets | Formula: split `ad_name` on `_`, part 5 |
+| `age_group` | Age group the ad targets, e.g. 35-54 | Formula: split `ad_name` on `_`, part 6 |
+| `audience` | Audience type: broad, interest or lookalike | Formula: split `ad_name` on `_`, part 7 |
+| `creative_format` | Ad creative type: image, video or carousel | Formula: split `ad_name` on `_`, part 8 |
+
+### 📢 Funnel table: top of funnel (Meta side)
+
+| Term | Definition | Data source |
+|---|---|---|
+| `spend` | Money spent on ads (INR) | Direct: `spend` (Meta data), summed per ad per day |
+| `impressions` | Times the ad was shown | Direct: `impressions` (Meta data) |
+| `link_clicks` | Clicks on the ad link | Direct: `inline_link_clicks` (Meta data) |
+| `fb_leads` | Leads Meta says the ad got. Blank = 0 | Direct: `results` (Meta data) |
+| `cpm` | Cost per 1,000 impressions | Formula: `spend` ÷ `impressions` × 1000 |
+| `cpc` | Cost per click | Formula: `spend` ÷ `link_clicks` |
+| `ctr` | Share of impressions that got a click | Formula: `link_clicks` ÷ `impressions` |
+| `fb_cpl` | Cost per lead, as Meta counts leads | Formula: `spend` ÷ `fb_leads` |
+| `ad_cvr` | Share of clicks that became a Meta lead | Formula: `fb_leads` ÷ `link_clicks` |
+
+### 🌉 Funnel table: bridge (Meta to CRM)
+
+| Term | Definition | Data source |
+|---|---|---|
+| `crm_leads` | **Lead:** one enquiry that reached the CRM, after removing repeats (same valid phone within 30 min) | Direct: count of leads (`lead_id`, CRM data), matched to the ad by `utm_content`, per ad per lead date |
+| `overall_cpl` | Cost per lead, using real CRM leads | Formula: `spend` ÷ `crm_leads` |
+| `fb_minus_crm_leads` | Gap between Meta's lead count and the CRM's. A gap is normal. Read it at campaign, destination or total level only | Formula: `fb_leads` − `crm_leads` |
+| `new_leads` | Leads from first-time customers | Direct: count of leads where `customer_type` = New (CRM data) |
+| `returning_leads` | Leads from existing customers (Returning buyer + Repeat enquiry) | Direct: count of leads where `customer_type` = Returning buyer or Repeat enquiry (CRM data) |
+| Unattributed lead | A lead whose tracking tag matches no ad (~14.5%). No ad details and no spend, so cost numbers by campaign or disease leave it out | Formula: `utm_content` (CRM data) not matching any `ad_name` (Meta data) |
+
+### 📞 Funnel table: middle of funnel (calls and consults)
+
+| Term | Definition | Data source |
+|---|---|---|
+| `connected` | Leads where at least 1 of up to 6 call attempts was picked up. "Picked up and said not interested" still counts | Direct: count of leads where any of `attempt_1` to `attempt_6` = Connected (CRM data) |
+| `connected_pct` | Share of leads that connected | Formula: `connected` ÷ `crm_leads` |
+| `cost_per_connected` | Ad spend per connected lead | Formula: `spend` ÷ `connected` |
+| `not_connected` | Leads that never picked up the call | Formula: `crm_leads` − `connected` |
+| `not_connected_pct` | Share of leads not connected | Formula: `not_connected` ÷ `crm_leads` |
+| `consult_booked` | Call ended with a booked doctor consult. Includes consults that later happened or were missed | Direct: count of leads where `final_status` = Booked (CRM data) |
+| `consult_booked_pct` | Share of connected leads that booked | Formula: `consult_booked` ÷ `connected` |
+| `cost_per_consult_booked` | Ad spend per booked consult | Formula: `spend` ÷ `consult_booked` |
+| `consult_done` | Consult was completed | Direct: count of leads where `consultation_status` = Completed (CRM data) |
+| `consult_done_pct` | Share of booked consults that were completed | Formula: `consult_done` ÷ `consult_booked` |
+| `cost_per_consult_done` | Ad spend per completed consult. Spend covers all leads, even those that never reached a consult | Formula: `spend` ÷ `consult_done` |
+
+### 📦 Funnel table: bottom of funnel (orders and money)
+
+| Term | Definition | Data source |
+|---|---|---|
+| `order_started` | Patient started an order after the consult | Direct: count of leads where `order_status` = Order Started (CRM data) |
+| `order_started_pct` | Share of completed consults that became orders | Formula: `order_started` ÷ `consult_done` |
+| `cost_per_order_started` | Ad spend per started order | Formula: `spend` ÷ `order_started` |
+| `delivered` | Order reached the patient. Orders still on the way are not counted | Direct: count of leads where `order_final_status` = Delivered (CRM data) |
+| `delivered_pct` | Share of started orders that were delivered | Formula: `delivered` ÷ `order_started` |
+| `cost_per_delivered` | Ad spend per delivered order | Formula: `spend` ÷ `delivered` |
+| `cancelled` | Order cancelled before or after delivery | Direct: count of leads where `order_final_status` = Cancelled before delivery or Cancelled after delivery (CRM data) |
+| `cancelled_pct` | Share of started orders that were cancelled (Looker card: Order Cancel %) | Formula: `cancelled` ÷ `order_started` |
+| `refused_on_delivery` | **RTO:** patient refused the parcel at the door (mostly COD) | Direct: count of leads where `order_final_status` = Refused on delivery (CRM data) |
+| RTO % | Share of started orders that were refused on delivery (Looker card) | Formula: `refused_on_delivery` ÷ `order_started` |
+| `refunded` | Order was refunded | Direct: count of leads where `order_final_status` = Refunded (CRM data) |
+| `order_started_value` | Order amount of every order started. Always ≥ delivered revenue | Direct: sum of `order_amount` for started orders (CRM data) |
+| `delivered_revenue` | Order amount of delivered orders only. Excludes cancelled, refused and refunded | Direct: sum of `order_amount` where `order_final_status` = Delivered (CRM data) |
+| `aov` | Average value of a delivered order | Formula: `delivered_revenue` ÷ `delivered` |
+| `roas` | Delivered revenue per ₹1 of ad spend. ROAS 3.14 = ₹3.14 per ₹1 | Formula: `delivered_revenue` ÷ `spend` |
+
+### 🎧 Leads table (Pages 2 and 3: agents and doctors)
+
+| Term | Definition | Data source |
+|---|---|---|
+| Total Leads | Number of leads | Direct: count of rows in the leads table (one row per lead) |
+| Avg. Minutes to 1st Call | Average minutes from lead coming in to first call | Formula: `first_call_datetime` − `lead_datetime`, averaged |
+| Called within 30 min % | Share of leads called within 30 minutes. Used instead of the average because night leads wait much longer | Formula: leads with minutes to first call ≤ 30 ÷ Total Leads |
+| Avg. Attempts to Connect | Average call attempts used until a call connected | Direct: from `attempt_1` to `attempt_6` (CRM data) |
+| Follow-up % | Share of leads parked as follow-up | Formula: leads with `final_status` = Follow up ÷ Total Leads |
+| No-show % | Share of booked consults where the patient didn't turn up | Formula: leads with `consultation_status` = No-show ÷ leads with `final_status` = Booked |
+| Consults Completed | Doctor consults that were completed | Direct: count of leads where `consultation_status` = Completed (CRM data) |
+| Orders Started | Orders started after a consult | Direct: count of leads where `ordered` = TRUE |
+| Consult → Order % | Doctor's conversion. An order starts only after a consult | Formula: Orders Started ÷ Consults Completed |
+| Value of Orders Started | Order amount of every order started | Direct: sum of `order_amount` where `ordered` = TRUE |
+| Avg. Order Value (Page 3) | Average value of a started order. Differs from `aov` above, which uses delivered orders | Formula: Value of Orders Started ÷ Orders Started |
+| Revenue per Consult | Order value one completed consult brings | Formula: Value of Orders Started ÷ Consults Completed |
+| Delivered Revenue (Page 3) | Order amount of delivered orders | Direct: sum of `order_amount` where `order_final_status` = Delivered (CRM data) |
+
+### 📝 Notes
+
+- Step rates (booked %, done %, order %, delivered %) divide by the **step before**, not by all leads
+- Orders and revenue count on the **lead's date**, so the last ~10 days look low. They haven't finished their journey yet
 
 ---
 
-## 5. Repository Structure
+## 📁 6. Repository Structure
 
 ```
 healthcare-full-funnel-dashboard/
@@ -233,45 +329,42 @@ healthcare-full-funnel-dashboard/
 ├── data/
 │   ├── meta_hourly.csv.gz
 │   ├── crm_leads.csv.gz
-│   ├── crm_events.csv.gz
-│   └── campaign_budgets.csv.gz
+│   └── crm_events.csv.gz
 └── Images/
     ├── Page 1 - Performance Dashboard.png
     ├── Page 2 - Call Agents Performance.png
     └── Page 3 - Doctor Performance.png
 ```
 
-`.env` (passwords) is not in the repo on purpose. It stays on my laptop.
+> 🔒 `.env` (passwords) is not in the repo on purpose. It stays on my laptop.
 
-### What is in each file
+### 🐍 Code files
 
 | File | What it is |
-|------|------------|
+|---|---|
 | [pipeline.py](pipeline.py) | The one script that runs everything, in order |
-| [functions.py](functions.py) | All the functions: cleaning, funnel table, hourly table, alerts, Slack, BigQuery upload |
-| [api.py](api.py) | Gives out the data, but only what has happened up to the current time |
-| [server.py](server.py) | The mock Meta Ads and CRM APIs (token check, pages) |
-| [requirements.txt](requirements.txt) | The Python libraries and versions it needs |
-| [.gitignore](.gitignore) | Tells Git to ignore passwords and big or private files |
+| [functions.py](functions.py) | Cleaning, funnel table, hourly table, alerts, Slack, BigQuery upload |
+| [api.py](api.py) | Gives out data, only what has happened up to now |
+| [server.py](server.py) | The mock Meta Ads + CRM APIs (token check, pages) |
+| [requirements.txt](requirements.txt) | Python libraries and versions |
+| [.gitignore](.gitignore) | Tells Git to ignore passwords and big/private files |
 | [hourly.yml](.github/workflows/hourly.yml) | Tells GitHub when and how to run the script |
 
-### Data files
+### 🗃️ Data files
 
 | File | What it is |
-|------|------------|
+|---|---|
 | [meta_hourly.csv.gz](data/meta_hourly.csv.gz) | Meta ad data, one row per ad per hour |
 | [crm_leads.csv.gz](data/crm_leads.csv.gz) | One row per lead: who, where from, city, state |
 | [crm_events.csv.gz](data/crm_events.csv.gz) | What happened to each lead and when: calls, consult, order |
-| [campaign_budgets.csv.gz](data/campaign_budgets.csv.gz) | Daily budget of each campaign |
 
 ---
 
-## 6. About me
+## 👤 7. About me
 
-Harshit Jangra · [GitHub](https://github.com/harshit-jangra) · [LinkedIn](https://www.linkedin.com/in/your-profile) · [Email](mailto:your@email.com)
+**Harshit Jangra** · [GitHub](https://github.com/harshit-jangra) · [LinkedIn](https://www.linkedin.com/in/your-profile) · [Email](mailto:your@email.com)
 
-1.5 years in digital marketing (agency, Meta Ads, social media, Google Ads, Instamart Ads).
-
-I come from the ads side, so I picked a problem where ad numbers and sales numbers have to be read together. Here I did the full job: fetching the data, cleaning it, building the tables, putting them in BigQuery, making the dashboard, and setting it all to run on its own.
-
-I want to move from the management and marketing side to the analyst (tech) side. In my 1.5 years of corporate work, the part I enjoyed most was researching competitors, working out what they were doing, and building and discussing strategies with the leaders (clients, VPs and founders).
+- 💼 1.5 years in digital marketing (agency: Meta Ads, Google Ads, social media, Instamart Ads)
+- 🎯 Picked this problem because ad numbers and sales numbers have to be read together, and I come from the ads side
+- 🔧 Did the full job here: fetched data → cleaned it → built tables → loaded BigQuery → built the dashboard → automated it
+- 🚀 Moving from the marketing side to the analyst (tech) side. What I enjoyed most in 1.5 years: researching competitors, working out their strategy, and discussing strategy with clients, VPs and founders
