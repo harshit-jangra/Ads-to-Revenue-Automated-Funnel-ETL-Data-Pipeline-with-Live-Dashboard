@@ -1,4 +1,4 @@
-# 📊 Live Healthcare Lead-Gen Dashboard | From Meta Ad to Delivered Order
+# 📊  Ads-to-Revenue Automated Funnel ETL Data Pipeline with Live Dashboard [Looker Studio link](https://datastudio.google.com/reporting/ef91f468-54a8-41f3-b7e3-89dc9967b2a8)
 
 **Manager:** PPC team spends too much time on updating reports in Google Sheets, building client-requested custom reports and regularly checking performance of ads. Can you automate this workflow to reduce time spent on these activities?
 
@@ -87,21 +87,21 @@ The pipeline joins the Meta data (step 1) with the CRM data (steps 3 to 8) into 
 
 ## 📈 3. Dashboard
 
-🔗 **Live dashboard:** [Looker Studio link](YOUR-LOOKER-STUDIO-LINK)
+🔗 **Live dashboard:** [Looker Studio link](https://datastudio.google.com/reporting/ef91f468-54a8-41f3-b7e3-89dc9967b2a8)
 
 It refreshes by itself. Every page has filters on top.
 
 ### 📄 Page 1: Performance Dashboard (ads to revenue)
 
-![Page 1](Images/Page%201%20-%20Performance%20Dashboard.png)
+![Page 1](images/page%201.png)
 
 ### 📞 Page 2: Call Agents Performance
 
-![Page 2](Images/Page%202%20-%20Call%20Agents%20Performance.png)
+![Page 2](images/page%202.png)
 
 ### 🩺 Page 3: Doctor Performance
 
-![Page 3](Images/Page%203%20-%20Doctor%20Performance.png)
+![Page 3](images/page%203.png)
 
 ---
 
