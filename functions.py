@@ -215,7 +215,7 @@ def build_funnel(meta_df, crm_df):
     crm["refused_on_delivery"] = order_result == "Refused on delivery"
     crm["refunded"] = order_result == "Refunded"
     crm["new_lead"] = crm["customer_type"] == "New"
-    crm["returning_lead"] = crm["customer_type"] == "Returning buyer"
+    crm["returning_lead"] = crm["customer_type"].isin(["Returning buyer", "Repeat enquiry"])
 
     # money: amount of each order, kept only where the condition is true
     amount = crm["order_amount"].fillna(0)
