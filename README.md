@@ -107,7 +107,8 @@ It refreshes by itself. Every page has filters on top.
 
 ## 🔧 4. Approach
 
-<img width="1641" height="632" alt="image" src="https://github.com/user-attachments/assets/6c5b526c-428a-4df0-92de-18dee75ab1fc" />
+<img width="736" height="577" alt="image" src="https://github.com/user-attachments/assets/cb0add2e-cee0-4045-b20d-a76c5f0cad64" />
+
 
 
 ### 🔄 4.1 How it works
