@@ -107,29 +107,13 @@ It refreshes by itself. Every page has filters on top.
 
 ## 🔧 4. Approach
 
-<img width="736" height="577" alt="image" src="https://github.com/user-attachments/assets/cb0add2e-cee0-4045-b20d-a76c5f0cad64" />
-
 
 
 ### 🔄 4.1 How it works
 
 One Python script does everything. GitHub starts it on a schedule.
 
-```
-GitHub Actions (schedule, or I press run)
-        |
-        v
-  pipeline.py
-   1. starts the two mock APIs
-   2. pulls Meta data and CRM data (page by page)
-   3. cleans both
-   4. joins them into one funnel table
-   5. replaces the tables in BigQuery
-   6. checks for problems and sends Slack alerts
-        |
-        +--> BigQuery (funnel table, leads table) --> Looker Studio (3 pages)
-        +--> Slack (alerts)
-```
+<img width="736" height="577" alt="image" src="https://github.com/user-attachments/assets/cb0add2e-cee0-4045-b20d-a76c5f0cad64" />
 
 ### 🪜 4.2 Workflow
 
