@@ -107,6 +107,9 @@ It refreshes by itself. Every page has filters on top.
 
 ## 🔧 4. Approach
 
+<img width="1641" height="632" alt="image" src="https://github.com/user-attachments/assets/6c5b526c-428a-4df0-92de-18dee75ab1fc" />
+
+
 ### 🔄 4.1 How it works
 
 One Python script does everything. GitHub starts it on a schedule.
